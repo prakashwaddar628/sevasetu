@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: Admin check (placeholder)
+    function isAdmin() {
+      // In production, check if request.auth.uid exists and has admin role in a 'users' collection
+      return request.auth != null; 
+    }
+
+    match /maids/{maidId} {
+      // Public can read general info
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /maids_private/{maidId} {
+      // Only authenticated users can read the full phone number on demand
+      // For MVP, allow any authenticated user. In prod, restrict further.
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
