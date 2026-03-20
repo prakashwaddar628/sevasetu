@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { collection, addDoc, setDoc, doc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../services/firebase';
+import { collection, addDoc, setDoc, doc, db, storage, serverTimestamp, ref, uploadBytes, getDownloadURL } from '../services/firebase';
 import { Loader2, Upload, Phone, User, Briefcase, MapPin, CheckCircle, Shield } from 'lucide-react';
 import { sanitizeInput, maskPhoneNumber } from '../utils/security';
+import { seedDatabase } from '../utils/seedData';
 
 const AddMaid = () => {
   const [formData, setFormData] = useState({
@@ -24,6 +23,7 @@ const AddMaid = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [seeding, setSeeding] = useState(false);
 
   const locations = ['Colaba', 'Vizag', 'Kochi', 'Karwar', 'Port Blair'];
   const allSkills = ['Cleaning', 'Cooking', 'Laundry', 'Baby Sitting', 'Elderly Care', 'Gardening'];
@@ -87,6 +87,20 @@ const AddMaid = () => {
     }
   };
 
+  const handleSeed = async () => {
+    setSeeding(true);
+    setError('');
+    try {
+      await seedDatabase();
+      alert("Database seeded successfully! Refresh the home page to see results.");
+      setSuccess(true);
+    } catch (err) {
+      setError("Seeding failed: " + err.message);
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   if (success) {
     return (
       <div className="container" style={{ padding: '6rem 0', textAlign: 'center' }}>
@@ -114,6 +128,18 @@ const AddMaid = () => {
             {error}
           </div>
         )}
+
+        <div style={{ marginBottom: '2rem', textAlign: 'right' }}>
+          <button 
+            type="button"
+            onClick={handleSeed}
+            disabled={seeding}
+            className="btn"
+            style={{ fontSize: '0.75rem', color: 'var(--neutral-600)', border: '1px solid var(--neutral-200)' }}
+          >
+            {seeding ? 'Seeding...' : 'Seed Test Data'}
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>

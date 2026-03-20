@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../services/firebase';
+import { db, getDocs, collection, query, where } from '../services/firebase';
 import MaidCard from './MaidCard';
 import { Loader2 } from 'lucide-react';
 
@@ -21,10 +20,12 @@ const MaidList = ({ filterLocation }) => {
         }
 
         const querySnapshot = await getDocs(q);
+        console.log("MaidList: Fetched docs:", querySnapshot.docs.length);
         const maidData = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
+        console.log("MaidList: Processed data:", maidData);
         setMaids(maidData);
       } catch (err) {
         console.error("Error fetching maids:", err); // In prod, use a proper logger or error state

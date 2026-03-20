@@ -1,7 +1,5 @@
 import React from 'react';
-import { db, auth } from '../services/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import { signInAnonymously } from 'firebase/auth';
+import { db, auth, doc, getDoc, signInAnonymously } from '../services/firebase';
 import { Phone, Shield, Star, MapPin, Loader2 } from 'lucide-react';
 
 const MaidCard = ({ maid }) => {
