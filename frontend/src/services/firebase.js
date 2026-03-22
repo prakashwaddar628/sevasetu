@@ -3,8 +3,6 @@ import * as mock from './firebase.mock';
 const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
 const isMock = !apiKey || apiKey === 'your_api_key' || apiKey.includes('your_');
 
-console.log("SevaSetu Firebase Config Check:", { hasApiKey: !!apiKey, isMock });
-
 let dbExport, authExport, storageExport, firebaseApp;
 let getDocsExport, getDocExport, docExport, collectionExport, queryExport, whereExport, addDocExport, setDocExport, serverTimestampExport, signInAnonymouslyExport, onAuthStateChangedExport, signInWithEmailAndPasswordExport, createUserWithEmailAndPasswordExport, signOutExport;
 let refExport, uploadBytesExport, getDownloadURLExport;
@@ -32,9 +30,6 @@ if (isMock) {
   uploadBytesExport = mock.uploadBytes;
   getDownloadURLExport = mock.getDownloadURL;
 } else {
-  // Production paths skip await inside if/else if possible to ensure exports are assigned
-  // But since we are in a module, top-level await is okay.
-  console.log("SevaSetu: Initializing PRODUCTION MODE.");
   const { initializeApp } = await import("firebase/app");
   const { getFirestore, collection: fCollection, query: fQuery, where: fWhere, getDocs: fGetDocs, getDoc: fGetDoc, doc: fDoc, addDoc: fAddDoc, setDoc: fSetDoc, serverTimestamp: fServerTimestamp } = await import("firebase/firestore");
   const { getAuth, signInAnonymously: fSignInAnonymously, onAuthStateChanged: fOnAuthStateChanged, signInWithEmailAndPassword: fSignInWithEmailAndPassword, signOut: fSignOut } = await import("firebase/auth");

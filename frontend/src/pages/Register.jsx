@@ -9,6 +9,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showTestMode, setShowTestMode] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
@@ -26,7 +27,12 @@ const Register = () => {
       navigate('/add-maid');
     } catch (err) {
       console.error("Registration Error:", err);
-      setError(err.message || 'Failed to create account.');
+      if (err.code === 'auth/configuration-not-found') {
+        setError('Firebase Email/Password Auth is NOT enabled in your console. You can enable it in the Firebase Console OR use "Test Mode" below.');
+        setShowTestMode(true);
+      } else {
+        setError(err.message || 'Failed to create account.');
+      }
     } finally {
       setLoading(false);
     }
@@ -101,6 +107,24 @@ const Register = () => {
             {loading ? <Loader2 className="animate-spin" size={20} /> : 'Register Admin'}
           </button>
         </form>
+
+        {showTestMode && (
+          <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--neutral-200)', textAlign: 'center' }}>
+            <p style={{ fontSize: '0.875rem', color: 'var(--neutral-600)', marginBottom: '1rem' }}>
+              Want to skip Firebase setup and just test the features?
+            </p>
+            <button 
+              onClick={() => {
+                localStorage.setItem('admin_mode', 'true');
+                window.location.href = '/add-maid';
+              }}
+              className="btn"
+              style={{ width: '100%', background: 'var(--neutral-100)', color: 'var(--neutral-800)', border: '1px solid var(--neutral-200)' }}
+            >
+              Enter Test Mode (Bypass Auth)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

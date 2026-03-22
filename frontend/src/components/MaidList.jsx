@@ -20,12 +20,10 @@ const MaidList = ({ filterLocation }) => {
         }
 
         const querySnapshot = await getDocs(q);
-        console.log("MaidList: Fetched docs:", querySnapshot.docs.length);
         const maidData = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
-        console.log("MaidList: Processed data:", maidData);
         setMaids(maidData);
       } catch (err) {
         console.error("Error fetching maids:", err); // In prod, use a proper logger or error state
